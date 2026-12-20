@@ -183,3 +183,27 @@ test('BudgetCounter: restart with same storage keeps the count; only counters st
     assert.equal(typeof v, 'number');
   }
 });
+
+test('handler: Durable Object binding enforces the daily budget across calls', async () => {
+  const backing = new Map();
+  const counter = new BudgetCounter({ storage: fakeStorage(backing) }, {});
+  const env = {
+    SITE_PASSWORD: 'synthetic-test-password-123',
+    SESSION_SECRET: 'synthetic-test-secret-at-least-32-chars!!',
+    AI: { run: async () => ({ response: JSON.stringify({ fields: [], opportunities: [], followups: [], alerts: [], unknowns: [] }) }) },
+    AI_RATE_LIMIT_PER_MIN: '50', AI_DAILY_BUDGET: '2', AI_DAILY_PER_IP: '50',
+    BUDGET_COUNTER: { idFromName: () => 'global', get: () => counter },
+  };
+  const mk = (ip, cookie) => new Request('https://example.workers.dev/api/gateway', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', origin: 'https://example.workers.dev', 'cf-connecting-ip': ip, ...(cookie ? { cookie } : {}) },
+    body: JSON.stringify(cookie
+      ? { action: 'extract', syntheticOnly: true, clientId: 'A901', date: '2026-12-20', text: '虚构案例', history: [] }
+      : { action: 'login', password: env.SITE_PASSWORD }),
+  });
+  const login = await worker.fetch(mk('6.6.6.6'), env);
+  const cookie = login.headers.get('set-cookie').split(';')[0];
+  assert.equal((await worker.fetch(mk('6.6.6.6', cookie), env)).status, 200);
+  assert.equal((await worker.fetch(mk('6.6.6.7', cookie), env)).status, 200);
+  assert.equal((await worker.fetch(mk('6.6.6.8', cookie), env)).status, 429);
+});

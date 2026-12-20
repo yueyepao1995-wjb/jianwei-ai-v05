@@ -57,7 +57,7 @@ test('classifyRefusal is exported and deterministic', () => {
   assert.equal(classifyRefusal('今天存了20万').level, 'none');
 });
 
-test('undated potential opportunity gets an AI-suggested date, clearly not a client commitment', () => {
+test('undated potential opportunity gets a system-default suggested date, clearly not a client commitment', () => {
   const raw = {
     fields: [],
     opportunities: [{ kind: 'deposit', status: 'waiting', evidence: '他行存款到期后考虑转过来', amount_text: '', amount_type: 'unknown', due: '', missing: '到期时间' }],
@@ -67,7 +67,7 @@ test('undated potential opportunity gets an AI-suggested date, clearly not a cli
   assert.equal(r.opportunities.length, 1);
   assert.equal(r.opportunities[0].due, '');
   assert.equal(r.opportunities[0].suggestedDue, '2026-12-27');
-  assert.equal(r.opportunities[0].suggestedDueSource, 'ai_suggestion_requires_human_confirmation');
+  assert.equal(r.opportunities[0].suggestedDueSource, 'system_default_plus_7_requires_human_confirmation');
 });
 
 test('guard: login failures lock out, success clears', () => {
