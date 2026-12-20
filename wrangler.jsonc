@@ -5,5 +5,30 @@
   "ai": {
     "binding": "AI"
   },
-  "keep_vars": true
+  "keep_vars": true,
+  "vars": {
+    "LOGIN_FAILURE_LIMIT": "5",
+    "LOGIN_WINDOW_SEC": "600",
+    "LOGIN_LOCKOUT_SEC": "900",
+    "AI_RATE_LIMIT_PER_MIN": "10",
+    "PROBE_RATE_LIMIT_PER_MIN": "3",
+    "AI_DAILY_BUDGET": "60",
+    "AI_DAILY_PER_IP": "30"
+  },
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "BUDGET_COUNTER",
+        "class_name": "BudgetCounter"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": [
+        "BudgetCounter"
+      ]
+    }
+  ]
 }
