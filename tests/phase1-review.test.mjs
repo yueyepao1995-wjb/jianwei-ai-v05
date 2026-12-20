@@ -192,7 +192,7 @@ test('handler: Durable Object binding enforces the daily budget across calls', a
     SESSION_SECRET: 'synthetic-test-secret-at-least-32-chars!!',
     AI: { run: async () => ({ response: JSON.stringify({ fields: [], opportunities: [], followups: [], alerts: [], unknowns: [] }) }) },
     AI_RATE_LIMIT_PER_MIN: '50', AI_DAILY_BUDGET: '2', AI_DAILY_PER_IP: '50',
-    BUDGET_COUNTER: { idFromName: () => 'global', get: () => counter },
+    BUDGET_COUNTER: { idFromName: () => 'global', get: () => ({ fetch: (req) => counter.fetch(req) }) },
   };
   const mk = (ip, cookie) => new Request('https://example.workers.dev/api/gateway', {
     method: 'POST',
